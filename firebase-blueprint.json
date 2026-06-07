@@ -1,0 +1,50 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Premium product items index including detailed specifications and comparative parameters.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier of the product" },
+        "name": { "type": "string", "description": "Display name of the asset" },
+        "brand": { "type": "string", "description": "Product brand/company manufacturer" },
+        "category": { "type": "string", "enum": ["Mobiles", "Electronics", "Clothing", "Footwear", "Home & Kitchen"], "description": "Department/Category identifier" },
+        "imageUrl": { "type": "string", "description": "Unsplash or asset URL" },
+        "price": { "type": "number", "description": "Product retail price indices in USD" },
+        "amazonUrl": { "type": "string", "description": "Affiliated Amazon redirect link" },
+        "flipkartUrl": { "type": "string", "description": "Affiliated Flipkart redirect link" },
+        "description": { "type": "string", "description": "Descriptive high fidelity paragraph" },
+        "rating": { "type": "number", "description": "Average calculated trust rating out of 5" },
+        "reviewsCount": { "type": "number", "description": "Count of visitor comments" },
+        "specifications": { "type": "array", "description": "Array of key-value parameters" },
+        "pros": { "type": "array", "description": "List of core advantages" },
+        "cons": { "type": "array", "description": "List of technical tradeoffs" },
+        "score": { "type": "number", "description": "Overall metric score" }
+      },
+      "required": ["id", "name", "brand", "category", "price"]
+    },
+    "ContactSubmission": {
+      "title": "ContactSubmission",
+      "description": "Form submissions made by active users trying to reach site support.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier of the query list" },
+        "name": { "type": "string", "description": "Sender visitor name" },
+        "email": { "type": "string", "description": "Validated electronic mail coordinate" },
+        "message": { "type": "string", "description": "Detailed text of user's query body" },
+        "createdAt": { "type": "string", "description": "Creation timestamp ISO-8601" }
+      },
+      "required": ["id", "name", "email", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/phones": {
+      "schema": "Product",
+      "description": "Catalog of all registered smartphones, laptops, electronics and clothing."
+    },
+    "/contacts": {
+      "schema": "ContactSubmission",
+      "description": "Inbox submissions received from potential buyers or partners."
+    }
+  }
+}

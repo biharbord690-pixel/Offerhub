@@ -1,0 +1,6 @@
+{
+  "name": "OfferHub",
+  "description": "Premium multi-category e-commerce specification indexing and price comparison platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

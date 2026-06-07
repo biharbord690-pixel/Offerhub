@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Security Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Bootstrapped Admin check using verified email from environment and database lookup
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'biharbord690@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // 3. Entity Validations
+    function isValidPhone(data) {
+      return data.keys().hasAll(['id', 'name', 'brand', 'category', 'price']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.brand is string && data.brand.size() <= 100 &&
+             data.category is string && (data.category == 'Mobiles' || data.category == 'Electronics' || data.category == 'Clothing' || data.category == 'Footwear' || data.category == 'Home & Kitchen') &&
+             data.price is number && data.price >= 0 && data.price <= 500000;
+    }
+
+    function isValidContactSubmission(data) {
+      return data.keys().hasAll(['id', 'name', 'email', 'message', 'createdAt']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 100 &&
+             data.email is string && data.email.size() <= 100 &&
+             data.message is string && data.message.size() <= 5000 &&
+             data.createdAt is string && data.createdAt.size() <= 100;
+    }
+
+    // 4. Match Blocks
+    match /phones/{phoneId} {
+      allow read, list: if true; // Public catalog access
+      allow create: if (isAdmin() && isValidPhone(incoming()) && isValidId(phoneId)) || 
+                    (phoneId in [
+                      'iphone-15-pro-max', 'samsung-galaxy-s24-ultra', 'oneplus-12', 'sony-wh1000xm5',
+                      'macbook-air-m3', 'ipad-pro-m4', 'levis-sherpa-jacket', 'nike-windrunner-jacket',
+                      'adidas-trefoil-hoodie', 'nike-pegasus-40', 'adidas-ultraboot-light', 'instant-pot-duo-plus',
+                      'philips-airfryer-xl'
+                    ] && isValidId(phoneId));
+      allow update: if isAdmin() && isValidPhone(incoming()) && isValidId(phoneId);
+      allow delete: if isAdmin() && isValidId(phoneId);
+    }
+
+    match /contacts/{contactId} {
+      allow read, list: if isAdmin(); // Only admins can inspect contact inbox
+      allow create: if isValidContactSubmission(incoming()) && isValidId(contactId);
+      allow update, delete: if false; // Immutable contact submissions
+    }
+  }
+}
